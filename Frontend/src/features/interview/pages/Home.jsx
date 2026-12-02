@@ -1,10 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { useInterview } from "../hooks/useInterview";
 import LogoutModal from "../components/LogoutModal";
 import ReportOutput from "../components/ReportOutput";
 import "../home.scss";
+
+const DRAFT_STORAGE_KEY = "prepai_draft";
+
+function readDraft() {
+    try {
+        const saved = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!saved) return { jobDescription: "", selfDescription: "" };
+        const parsed = JSON.parse(saved);
+        return {
+            jobDescription: parsed?.jobDescription || "",
+            selfDescription: parsed?.selfDescription || ""
+        };
+    } catch {
+        return { jobDescription: "", selfDescription: "" };
+    }
+}
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
 
@@ -24,11 +40,11 @@ function formatReportDate(dateStr) {
 
 const Home = () => {
     const navigate = useNavigate();
-    const { user, handlelogout } = useAuth();
+    const { user, loading: authLoading, handlelogout } = useAuth();
     const { loading, report, reports, setReport, clearReport, generateReport, getReports } = useInterview();
 
-    const [jobDescription, setJobDescription] = useState("");
-    const [selfDescription, setSelfDescription] = useState("");
+    const [jobDescription, setJobDescription] = useState(() => readDraft().jobDescription);
+    const [selfDescription, setSelfDescription] = useState(() => readDraft().selfDescription);
     const [resumeFile, setResumeFile] = useState(null);
     const [isDragging, setIsDragging] = useState(false);
     const [error, setError] = useState("");
@@ -39,9 +55,12 @@ const Home = () => {
     const fileInputRef = useRef(null);
 
     useEffect(() => {
-        getReports();
+        if (user) {
+            sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+            getReports();
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [user]);
 
     const validateAndSetFile = (file) => {
         if (!file) {
@@ -79,6 +98,20 @@ const Home = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!user) {
+            if (jobDescription.trim() || selfDescription.trim()) {
+                sessionStorage.setItem(
+                    DRAFT_STORAGE_KEY,
+                    JSON.stringify({ jobDescription, selfDescription })
+                );
+            }
+            navigate("/login", {
+                state: { from: "/", authRequired: true }
+            });
+            return;
+        }
+
         if (!jobDescription.trim()) {
             setError("Please provide a job description.");
             return;
@@ -92,6 +125,7 @@ const Home = () => {
         });
 
         if (result.success) {
+            sessionStorage.removeItem(DRAFT_STORAGE_KEY);
             setShowHistory(false);
         } else {
             setError(result.message || "Failed to generate interview report. Please try again.");
@@ -101,6 +135,8 @@ const Home = () => {
     const handleConfirmLogout = async () => {
         setIsLoggingOut(true);
         await handlelogout();
+        clearReport();
+        setShowHistory(false);
         setIsLoggingOut(false);
         setShowLogoutModal(false);
         navigate("/login", { replace: true, state: { loggedOut: true } });
@@ -134,36 +170,51 @@ const Home = () => {
                     </button>
 
                     <div className="nav-actions">
-                        <button
-                            type="button"
-                            className={`history-toggle ${showHistory ? "active" : ""}`}
-                            onClick={() => setShowHistory((prev) => !prev)}
-                        >
-                            Past Reports
-                            <span className="count-pill">{reports?.length || 0}</span>
-                        </button>
+                        {user ? (
+                            <>
+                                <button
+                                    type="button"
+                                    className={`history-toggle ${showHistory ? "active" : ""}`}
+                                    onClick={() => setShowHistory((prev) => !prev)}
+                                >
+                                    Past Reports
+                                    <span className="count-pill">{reports?.length || 0}</span>
+                                </button>
 
-                        <div className="user-chip" title={user?.email || user?.username}>
-                            <span className="avatar">{userInitial}</span>
-                            <div className="user-meta">
-                                <span className="username">{user?.username || "Candidate"}</span>
-                                {user?.email && <span className="email">{user.email}</span>}
-                            </div>
-                        </div>
+                                <div className="user-chip" title={user?.email || user?.username}>
+                                    <span className="avatar">{userInitial}</span>
+                                    <div className="user-meta">
+                                        <span className="username">{user?.username || "Candidate"}</span>
+                                        {user?.email && <span className="email">{user.email}</span>}
+                                    </div>
+                                </div>
 
-                        <button
-                            type="button"
-                            onClick={() => setShowLogoutModal(true)}
-                            className="logout-btn"
-                        >
-                            Logout
-                        </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowLogoutModal(true)}
+                                    className="logout-btn"
+                                >
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            !authLoading && (
+                                <>
+                                    <Link to="/login" className="nav-signin-btn">
+                                        Sign in
+                                    </Link>
+                                    <Link to="/register" className="nav-signup-btn">
+                                        Create account
+                                    </Link>
+                                </>
+                            )
+                        )}
                     </div>
                 </div>
             </header>
 
             <main className="home-container">
-                {showHistory && (
+                {user && showHistory && (
                     <section className="history-panel" aria-label="Past Interview Reports">
                         <div className="history-header">
                             <div>
@@ -210,7 +261,7 @@ const Home = () => {
                     </section>
                 )}
 
-                {!report ? (
+                {!(user && report) ? (
                     <>
                         <section className="welcome-hero">
                             <span className="hero-badge">Powered by Google Gemini AI</span>
@@ -246,7 +297,7 @@ const Home = () => {
                                 </div>
                             )}
 
-                            <form onSubmit={handleSubmit}>
+                            <form onSubmit={handleSubmit} noValidate>
                                 <div className="form-grid">
                                     <div className="input-group">
                                         <div className="label-row">

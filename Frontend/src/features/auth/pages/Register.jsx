@@ -45,10 +45,10 @@ const Register = () => {
     return (
         <main className="auth-page">
             <div className="auth-shell">
-                <div className="auth-brand">
+                <Link to="/" className="auth-brand" style={{ textDecoration: "none" }}>
                     <div className="brand-mark" aria-hidden="true">AI</div>
                     <span className="brand-name">PrepAI</span>
-                </div>
+                </Link>
 
                 <div className="form-container">
                     <div className="auth-header">

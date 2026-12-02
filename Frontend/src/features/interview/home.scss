@@ -157,6 +157,36 @@
             color: #fff;
         }
     }
+
+    .nav-signin-btn,
+    .nav-signup-btn {
+        text-decoration: none;
+        padding: 0.5rem 1rem;
+        border-radius: 9px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .nav-signin-btn {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+
+        &:hover {
+            border-color: var(--accent-primary);
+        }
+    }
+
+    .nav-signup-btn {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+
+        &:hover {
+            filter: brightness(1.08);
+        }
+    }
 }
 
 .home-container {

@@ -15,6 +15,7 @@ const Login = () => {
     const location = useLocation();
     const loggedOutNotice = location.state?.loggedOut;
     const passwordResetNotice = location.state?.passwordReset;
+    const authRequiredNotice = location.state?.authRequired;
 
     if (!loading && user) {
         return <Navigate to="/" replace />;
@@ -47,10 +48,10 @@ const Login = () => {
     return (
         <main className="auth-page">
             <div className="auth-shell">
-                <div className="auth-brand">
+                <Link to="/" className="auth-brand" style={{ textDecoration: "none" }}>
                     <div className="brand-mark" aria-hidden="true">AI</div>
                     <span className="brand-name">PrepAI</span>
-                </div>
+                </Link>
 
                 <div className="form-container">
                     <div className="auth-header">
@@ -58,13 +59,19 @@ const Login = () => {
                         <p className="auth-subtitle">Sign in to access your AI interview prep reports</p>
                     </div>
 
-                    {passwordResetNotice && !error && (
+                    {authRequiredNotice && !error && (
+                        <div className="auth-alert info" role="status">
+                            Please sign in to generate your interview report.
+                        </div>
+                    )}
+
+                    {passwordResetNotice && !authRequiredNotice && !error && (
                         <div className="auth-alert info" role="status">
                             Password updated! Sign in with your new password.
                         </div>
                     )}
 
-                    {loggedOutNotice && !passwordResetNotice && !error && (
+                    {loggedOutNotice && !passwordResetNotice && !authRequiredNotice && !error && (
                         <div className="auth-alert info" role="status">
                             You have been signed out safely.
                         </div>
