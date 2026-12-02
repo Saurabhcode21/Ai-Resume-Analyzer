@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: prepai-genai
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GOOGLE_GENAI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "PrepAI <onboarding@resend.dev>"
+

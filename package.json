@@ -1,0 +1,15 @@
+{
+  "name": "prepai-genai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PrepAI - Full-stack AI Interview Preparation Platform",
+  "scripts": {
+    "install:all": "npm install --prefix Backend && npm install --prefix Frontend",
+    "build": "npm install --prefix Backend && npm install --prefix Frontend && npm run build --prefix Frontend",
+    "start": "node Backend/server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+
