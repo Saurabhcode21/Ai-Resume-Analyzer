@@ -4,12 +4,11 @@
   "private": true,
   "description": "PrepAI - Full-stack AI Interview Preparation Platform",
   "scripts": {
-    "install:all": "npm install --prefix Backend && npm install --prefix Frontend",
-    "build": "npm install --prefix Backend && npm install --prefix Frontend && npm run build --prefix Frontend",
+    "install:all": "npm install --prefix Backend && npm install --prefix Frontend --include=dev",
+    "build": "npm install --prefix Backend && npm install --prefix Frontend --include=dev && npm run build --prefix Frontend",
     "start": "node Backend/server.js"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0 <25.0.0"
   }
 }
-
