@@ -12,22 +12,32 @@ const app = express();
 // Trust reverse proxy headers in production (Render, Railway, etc.)
 app.set("trust proxy", 1);
 
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-    .split(",")
+const allowedOrigins = [
+    ...(process.env.CLIENT_URL || "http://localhost:5173").split(","),
+    process.env.RENDER_EXTERNAL_URL || ""
+]
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(
-    cors({
-        origin(origin, callback) {
-            if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
-                return callback(null, true);
-            }
-            return callback(new Error(`CORS blocked for origin: ${origin}`));
-        },
-        credentials: true
+    cors((req, callback) => {
+        const origin = req.header("Origin")?.replace(/\/+$/, "");
+        const host = req.get("host");
+        const sameOriginHttps = host ? `https://${host}` : null;
+        const sameOriginHttp = host ? `http://${host}` : null;
+
+        if (
+            !origin ||
+            origin === sameOriginHttps ||
+            origin === sameOriginHttp ||
+            allowedOrigins.includes(origin)
+        ) {
+            return callback(null, { origin: true, credentials: true });
+        }
+
+        return callback(new Error(`CORS blocked for origin: ${origin}`));
     })
 );
 
