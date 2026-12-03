@@ -10,15 +10,15 @@
     outline: none;
     padding: 0.85rem 1.5rem;
     border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
     color: #ffffff;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.26);
     transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 
     &:hover:not(:disabled) {
-        filter: brightness(1.08);
-        box-shadow: 0 10px 24px rgba(99, 102, 241, 0.38);
+        filter: brightness(1.04);
+        box-shadow: 0 10px 24px rgba(249, 115, 22, 0.36);
         transform: translateY(-1px);
     }
 
